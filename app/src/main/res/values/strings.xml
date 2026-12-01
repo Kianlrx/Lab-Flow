@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">LabFlow</string>
+    <string name="home_placeholder">Your lab workspace is coming soon.</string>
+</resources>

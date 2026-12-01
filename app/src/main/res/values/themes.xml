@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.LabFlow" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.LabFlow.Starting" parent="Theme.LabFlow">
+        <item name="android:windowSplashScreenBackground">@color/labflow_splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/labflow_logo</item>
+    </style>
+</resources>
