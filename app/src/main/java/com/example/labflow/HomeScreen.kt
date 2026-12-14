@@ -8,8 +8,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -45,6 +47,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -163,14 +166,7 @@ internal fun HomeScreen(
         modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SectionTitle("Subjects")
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                SubjectCard("Biology", 24, LabGlyph.Leaf, LabPalette.Blush, LabPalette.Ink, LabPalette.Berry, Modifier.weight(1f), onSubject)
-                SubjectCard("Chemistry", 28, LabGlyph.Flask, LabPalette.Pink, LabPalette.Ink, LabPalette.Ink, Modifier.weight(1f), onSubject)
-                SubjectCard("Physics", 24, LabGlyph.Atom, LabPalette.Ink, Color.White, LabPalette.Pink, Modifier.weight(1f), onSubject)
-            }
-        }
+        SubjectPicker(onSubject = onSubject)
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionTitle("Lab tools")
@@ -210,6 +206,21 @@ internal fun HomeScreen(
 }
 
 @Composable
+internal fun SubjectPicker(onSubject: (String) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionTitle("Subjects")
+        Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            SubjectCard("Biology", 24, LabGlyph.Leaf, LabPalette.Blush, LabPalette.Ink, LabPalette.Berry, Modifier.weight(1f), onSubject)
+            SubjectCard("Chemistry", 29, LabGlyph.Flask, LabPalette.Pink, LabPalette.Ink, LabPalette.Ink, Modifier.weight(1f), onSubject)
+            SubjectCard("Physics", 24, LabGlyph.Atom, LabPalette.Ink, Color.White, LabPalette.Pink, Modifier.weight(1f), onSubject)
+        }
+    }
+}
+
+@Composable
 private fun SubjectCard(
     subject: String,
     count: Int,
@@ -223,13 +234,20 @@ private fun SubjectCard(
     Column(
         modifier.clip(RoundedCornerShape(24.dp)).background(background)
             .clickable(role = Role.Button) { onClick(subject) }
-            .heightIn(min = 128.dp).padding(horizontal = 12.dp, vertical = 14.dp),
+            .fillMaxHeight().heightIn(min = 128.dp).padding(horizontal = 8.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         LabIcon(glyph, accent, size = 32)
         Column {
             LabText(subject, 16, foreground, bold = true)
-            LabText("$count practicals", 13, if (foreground == Color.White) LabPalette.Blush else foreground)
+            Text(
+                text = "$count experiments",
+                color = if (foreground == Color.White) LabPalette.Blush else foreground,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
@@ -250,7 +268,14 @@ private fun ToolCard(screen: Screen, glyph: LabGlyph, modifier: Modifier, onOpen
 }
 
 @Composable
-internal fun ExperimentCard(name: String, subtitle: String, completed: Boolean, onClick: () -> Unit) {
+internal fun ExperimentCard(
+    name: String,
+    subtitle: String,
+    completed: Boolean,
+    aim: String = "",
+    savedWork: SavedExperimentWork? = null,
+    onClick: () -> Unit
+) {
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
@@ -258,22 +283,37 @@ internal fun ExperimentCard(name: String, subtitle: String, completed: Boolean, 
         color = LabPalette.Paper,
         shadowElevation = 2.dp
     ) {
-        Row(
+        Column(
             Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Column(Modifier.weight(1f)) {
-                LabText(name, 16, bold = true)
-                LabText(subtitle, 13, LabPalette.Muted)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    LabText(name, 16, bold = true)
+                    LabText(subtitle, 13, LabPalette.Muted)
+                }
+                val status = when {
+                    completed -> "Completed"
+                    savedWork != null -> savedWork.label
+                    else -> "Not started"
+                }
+                val background = when {
+                    completed -> LabPalette.Berry
+                    savedWork != null -> LabPalette.Blush
+                    else -> LabPalette.Incomplete
+                }
+                LabText(
+                    status, 12, if (completed) Color.White else LabPalette.Slate, bold = true,
+                    modifier = Modifier.clip(CircleShape).background(background)
+                        .padding(horizontal = 11.dp, vertical = 7.dp)
+                )
             }
-            LabText(
-                if (completed) "Completed" else "Not started",
-                12, if (completed) Color.White else LabPalette.Slate, bold = true,
-                modifier = Modifier.clip(CircleShape)
-                    .background(if (completed) LabPalette.Berry else LabPalette.Incomplete)
-                    .padding(horizontal = 11.dp, vertical = 7.dp)
-            )
+            if (aim.isNotBlank()) {
+                LabText(aim, 14, LabPalette.Muted)
+            }
         }
     }
 }
@@ -311,7 +351,8 @@ internal enum class LabGlyph(val path: String, val filled: Boolean = false) {
     Timer("M9 2H15M12 8V13M20 14A8 8 0 1 1 4 14A8 8 0 1 1 20 14"),
     Sun("M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12M12 1V4M12 20V23M1 12H4M20 12H23M4 4L6 6M18 18L20 20M20 4L18 6M6 18L4 20"),
     Wave("M3 12H3.1M7 8V16M12 4V20M17 8V16M21 12H21.1"),
-    Back("M20 12H4M4 12L12 4M4 12L12 20")
+    Back("M20 12H4M4 12L12 4M4 12L12 20"),
+    Edit("M4 16L15 5L19 9L8 20H4ZM13 7L17 11")
 }
 
 @Composable

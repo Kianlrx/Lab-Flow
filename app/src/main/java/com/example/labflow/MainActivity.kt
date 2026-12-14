@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -26,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,9 +72,8 @@ class MainActivity : ComponentActivity() {
 
 internal enum class Screen(val title: String, val browse: Boolean = false) {
     Home("Home", true),
-    Practicals("Practicals", true),
+    Practicals("Experiments", true),
     Revision("Revision Hub", true),
-    Search("Search", true),
     Profile("Profile & Settings", true),
     Overview("Experiment Overview"),
     Stopwatch("Stopwatch"),
@@ -91,21 +90,24 @@ private fun LabFlowApp(
     val records = remember(context) {
         ExperimentRecordStore(context.getSharedPreferences("experiment_records", Context.MODE_PRIVATE))
     }
+    val reviewProgress = remember(context) {
+        RevisionProgressStore(context.getSharedPreferences("revision_progress", Context.MODE_PRIVATE))
+    }
     val assets = context.assets
     val experimentCatalog by produceState<Result<List<Experiment>>?>(null, assets) {
         value = withContext(Dispatchers.IO) { runCatching { loadExperiments(assets) } }
     }
-    val biologyCatalog = remember(experimentCatalog) {
-        experimentCatalog?.map { experiments -> experiments.filter { it.subject == "BIOLOGY" } }
-    }
-    val biologyListState = rememberLazyListState()
+    val screenStates = rememberSaveableStateHolder()
     var completedExperiments by remember { mutableStateOf(initialCompletedExperiments) }
     var selectedExperimentId by rememberSaveable { mutableStateOf<String?>(null) }
-    var overviewExpanded by rememberSaveable { mutableStateOf(false) }
     var backStack by rememberSaveable { mutableStateOf(arrayListOf(Screen.Home.name)) }
-    var subject by rememberSaveable { mutableStateOf<String?>(null) }
+    var subjectShortcut by rememberSaveable { mutableStateOf<String?>(null) }
+    var searchRequested by remember { mutableStateOf(false) }
     val activeStack = backStack.filter { name -> Screen.entries.any { it.name == name } }
     val screen = Screen.valueOf(activeStack.lastOrNull() ?: Screen.Home.name)
+    val previousScreen = activeStack.getOrNull(activeStack.lastIndex - 1)
+    val fromPracticals = previousScreen == Screen.Practicals.name
+    val fromRevision = previousScreen == Screen.Revision.name
 
     fun open(destination: Screen) {
         if (screen == destination) return
@@ -113,23 +115,29 @@ private fun LabFlowApp(
     }
     fun openExperiment(id: String) {
         selectedExperimentId = id
-        overviewExpanded = id in completedExperiments
         open(Screen.Overview)
     }
-    fun selectTab(destination: Screen) {
-        if (screen != Screen.Overview || destination != Screen.Practicals) subject = null
-        selectedExperimentId = null
-        overviewExpanded = false
-        backStack = if (destination == Screen.Home) arrayListOf(Screen.Home.name)
-        else arrayListOf(Screen.Home.name, destination.name)
+    fun openCatalog(initialSubject: String?) {
+        subjectShortcut = initialSubject
+        screenStates.removeState(Screen.Practicals.name)
+        open(Screen.Practicals)
     }
     fun goBack() {
         if (activeStack.size <= 1) return
         if (screen == Screen.Overview) {
             selectedExperimentId = null
-            overviewExpanded = false
         }
         backStack = ArrayList(activeStack.dropLast(1))
+    }
+    fun selectTab(destination: Screen) {
+        if (screen == destination) return
+        if (screen == Screen.Overview && destination.name == previousScreen) {
+            goBack()
+            return
+        }
+        selectedExperimentId = null
+        backStack = if (destination == Screen.Home) arrayListOf(Screen.Home.name)
+        else arrayListOf(Screen.Home.name, destination.name)
     }
 
     BackHandler(enabled = activeStack.size > 1) { goBack() }
@@ -140,7 +148,10 @@ private fun LabFlowApp(
             if (screen.browse) {
                 BrowseHeader(
                     onHome = { selectTab(Screen.Home) },
-                    onSearch = { open(Screen.Search) },
+                    onSearch = {
+                        searchRequested = true
+                        if (screen != Screen.Practicals) openCatalog(null)
+                    },
                     onProfile = { open(Screen.Profile) }
                 )
             } else {
@@ -160,7 +171,11 @@ private fun LabFlowApp(
             when {
                 screen.browse -> BrowseNavigation(screen, ::selectTab)
                 screen == Screen.Overview -> {
-                    val activeTab = if (subject == "Biology") Screen.Practicals else Screen.Home
+                    val activeTab = when {
+                        fromPracticals -> Screen.Practicals
+                        fromRevision -> Screen.Revision
+                        else -> Screen.Home
+                    }
                     BrowseNavigation(activeTab, ::selectTab)
                 }
             }
@@ -170,31 +185,48 @@ private fun LabFlowApp(
         if (screen == Screen.Home) {
             HomeScreen(
                 modifier = contentModifier,
-                onSubject = {
-                    subject = it
-                    open(Screen.Practicals)
-                },
+                onSubject = ::openCatalog,
                 onOpen = ::open,
                 onOpenExperiment = ::openExperiment,
                 completedExperiments = completedExperiments
             )
-        } else if (screen == Screen.Practicals && subject == "Biology") {
-            BiologyScreen(
-                catalog = biologyCatalog,
-                completedExperiments = completedExperiments,
-                listState = biologyListState,
-                onOpen = { openExperiment(it.id) },
-                modifier = contentModifier
-            )
+        } else if (screen == Screen.Practicals) {
+            screenStates.SaveableStateProvider(Screen.Practicals.name) {
+                PracticalsScreen(
+                    catalog = experimentCatalog,
+                    completedExperiments = completedExperiments,
+                    records = records,
+                    initialSubject = subjectShortcut,
+                    searchRequested = searchRequested,
+                    onSearchHandled = { searchRequested = false },
+                    onOpen = ::openExperiment,
+                    modifier = contentModifier
+                )
+            }
+        } else if (screen == Screen.Revision) {
+            screenStates.SaveableStateProvider(Screen.Revision.name) {
+                RevisionHubScreen(
+                    catalog = experimentCatalog,
+                    completedExperiments = completedExperiments,
+                    records = records,
+                    progress = reviewProgress,
+                    onOpenExperiment = ::openExperiment,
+                    modifier = contentModifier
+                )
+            }
         } else if (screen == Screen.Overview) {
             val experimentId = selectedExperimentId ?: "PHYS_07"
             ExperimentOverviewScreen(
                 experiment = experimentCatalog?.getOrNull()?.firstOrNull { it.id == experimentId },
                 records = records,
                 catalogLoading = experimentCatalog == null,
-                expanded = overviewExpanded,
                 completed = experimentId in completedExperiments,
-                onStart = { overviewExpanded = true },
+                backLabel = when {
+                    fromPracticals -> "Back to experiments"
+                    fromRevision -> "Back to revision hub"
+                    else -> "Back to home"
+                },
+                onBack = ::goBack,
                 onToggleCompleted = {
                     completedExperiments = if (experimentId in completedExperiments) {
                         completedExperiments - experimentId
@@ -207,8 +239,7 @@ private fun LabFlowApp(
             )
         } else if (screen.browse) {
             Box(contentModifier.padding(16.dp)) {
-                val title = if (screen == Screen.Practicals) subject ?: screen.title else screen.title
-                LabText(title, 24, bold = true, modifier = Modifier.semantics { heading() })
+                LabText(screen.title, 24, bold = true, modifier = Modifier.semantics { heading() })
             }
         }
     }

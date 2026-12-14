@@ -8,6 +8,7 @@
   "experiments": [
     {
       "id": "BIO_01",
+      "aim": "Test a food sample for starch.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 1: Food Biomolecules & Fieldwork Ecology",
       "experimentNumber": "1",
@@ -206,6 +207,7 @@
     },
     {
       "id": "BIO_02",
+      "aim": "Find out whether a food sample contains reducing sugars.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 1: Food Biomolecules & Fieldwork Ecology",
       "experimentNumber": "2",
@@ -417,6 +419,7 @@
     },
     {
       "id": "BIO_03",
+      "aim": "Test a food sample for fats or oils.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 1: Food Biomolecules & Fieldwork Ecology",
       "experimentNumber": "3",
@@ -570,6 +573,7 @@
     },
     {
       "id": "BIO_04",
+      "aim": "Find out whether a food sample contains protein.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 1: Food Biomolecules & Fieldwork Ecology",
       "experimentNumber": "4",
@@ -765,6 +769,7 @@
     },
     {
       "id": "BIO_05",
+      "aim": "Use simple identification keys to identify plants and animals in a habitat.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 1: Food Biomolecules & Fieldwork Ecology",
       "experimentNumber": "5",
@@ -948,6 +953,7 @@
     },
     {
       "id": "BIO_06",
+      "aim": "Compare tools used to sample animals in a habitat.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 1: Food Biomolecules & Fieldwork Ecology",
       "experimentNumber": "6",
@@ -1263,6 +1269,7 @@
     },
     {
       "id": "BIO_07",
+      "aim": "Measure three non-living factors in a habitat.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 1: Food Biomolecules & Fieldwork Ecology",
       "experimentNumber": "7",
@@ -1529,6 +1536,7 @@
     },
     {
       "id": "BIO_08",
+      "aim": "Estimate how common different species are in a sample area.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 1: Food Biomolecules & Fieldwork Ecology",
       "experimentNumber": "8",
@@ -1793,6 +1801,7 @@
     },
     {
       "id": "BIO_09",
+      "aim": "Learn to focus a light microscope and change its magnification.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 2: The Cell, Enzymes, Metabolism & DNA",
       "experimentNumber": "9",
@@ -1950,6 +1959,7 @@
     },
     {
       "id": "BIO_10",
+      "aim": "Observe and identify structures in cheek cells.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 2: The Cell, Enzymes, Metabolism & DNA",
       "experimentNumber": "10",
@@ -2136,6 +2146,7 @@
     },
     {
       "id": "BIO_11",
+      "aim": "Observe and identify structures in onion cells.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 2: The Cell, Enzymes, Metabolism & DNA",
       "experimentNumber": "11",
@@ -2318,6 +2329,7 @@
     },
     {
       "id": "BIO_12",
+      "aim": "Compare catalase activity at different pH values.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 2: The Cell, Enzymes, Metabolism & DNA",
       "experimentNumber": "12",
@@ -2531,7 +2543,8 @@
             "key": "foamVol",
             "header": "Foam Produced",
             "unit": "cm³",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "SUBTRACT", "inputs": ["finalVol", "initialVol"] }
           }
         ],
         "defaultRows": [
@@ -2570,6 +2583,7 @@
     },
     {
       "id": "BIO_13",
+      "aim": "Compare catalase activity at different temperatures.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 2: The Cell, Enzymes, Metabolism & DNA",
       "experimentNumber": "13",
@@ -2781,6 +2795,7 @@
     },
     {
       "id": "BIO_14",
+      "aim": "Find out how heating affects catalase activity.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 2: The Cell, Enzymes, Metabolism & DNA",
       "experimentNumber": "14",
@@ -2951,6 +2966,7 @@
     },
     {
       "id": "BIO_15",
+      "aim": "Investigate how immobilisation allows an enzyme to be reused.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 2: The Cell, Enzymes, Metabolism & DNA",
       "experimentNumber": "15",
@@ -3181,6 +3197,7 @@
     },
     {
       "id": "BIO_16",
+      "aim": "Find out how light or carbon dioxide affects the rate of photosynthesis.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 2: The Cell, Enzymes, Metabolism & DNA",
       "experimentNumber": "16",
@@ -3478,6 +3495,7 @@
     },
     {
       "id": "BIO_17",
+      "aim": "Observe alcohol production during yeast fermentation.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 2: The Cell, Enzymes, Metabolism & DNA",
       "experimentNumber": "17",
@@ -3688,6 +3706,7 @@
     },
     {
       "id": "BIO_18",
+      "aim": "Observe how water moves across a selectively permeable membrane.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 2: The Cell, Enzymes, Metabolism & DNA",
       "experimentNumber": "18",
@@ -3849,6 +3868,7 @@
         "theoreticalConstants": []
       },
       "trialTableTemplate": {
+        "entryLabel": "Sample",
         "columns": [
           {
             "key": "bag",
@@ -3872,7 +3892,8 @@
             "key": "deltaM",
             "header": "Mass Change",
             "unit": "g",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "SUBTRACT", "inputs": ["m2", "m1"] }
           }
         ],
         "defaultRows": [
@@ -3893,6 +3914,7 @@
     },
     {
       "id": "BIO_19",
+      "aim": "Identify DNA extracted from plant cells.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 2: The Cell, Enzymes, Metabolism & DNA",
       "experimentNumber": "19",
@@ -4094,6 +4116,7 @@
     },
     {
       "id": "BIO_20",
+      "aim": "Observe how biological controls help interpret a growth comparison.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 3: Fungi, Plant Structure, Circulation, Response & Germination",
       "experimentNumber": "20",
@@ -4247,6 +4270,7 @@
     },
     {
       "id": "BIO_21",
+      "aim": "Identify tissues in a cross-section of a dicot stem.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 3: Fungi, Plant Structure, Circulation, Response & Germination",
       "experimentNumber": "21",
@@ -4425,6 +4449,7 @@
     },
     {
       "id": "BIO_22",
+      "aim": "Identify the heart’s structures and measure the body’s response to exercise.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 3: Fungi, Plant Structure, Circulation, Response & Germination",
       "experimentNumber": "22",
@@ -4648,6 +4673,7 @@
     },
     {
       "id": "BIO_23",
+      "aim": "Observe how the plant hormone IAA affects growth.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 3: Fungi, Plant Structure, Circulation, Response & Germination",
       "experimentNumber": "23",
@@ -4872,6 +4898,7 @@
     },
     {
       "id": "BIO_24",
+      "aim": "Identify what seeds need to germinate and observe how they use stored food.",
       "subject": "BIOLOGY",
       "sectionOrUnit": "Unit 3: Fungi, Plant Structure, Circulation, Response & Germination",
       "experimentNumber": "24",
@@ -5154,6 +5181,7 @@
     },
     {
       "id": "CHEM_01",
+      "aim": "Identify metal ions from their characteristic flame colours.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section A: Inorganic, Gas Laws & Qualitative Analysis",
       "experimentNumber": "1",
@@ -5416,6 +5444,7 @@
     },
     {
       "id": "CHEM_02",
+      "aim": "Identify negative ions in a solution from their test results.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section A: Inorganic, Gas Laws & Qualitative Analysis",
       "experimentNumber": "2",
@@ -5746,6 +5775,7 @@
     },
     {
       "id": "CHEM_03",
+      "aim": "Compare the reactivity of halogens and metals in displacement reactions.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section A: Inorganic, Gas Laws & Qualitative Analysis",
       "experimentNumber": "3",
@@ -5996,6 +6026,7 @@
     },
     {
       "id": "CHEM_04",
+      "aim": "Use measurements from a vaporised liquid to find its relative molecular mass.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section A: Inorganic, Gas Laws & Qualitative Analysis",
       "experimentNumber": "4",
@@ -6285,6 +6316,7 @@
     },
     {
       "id": "CHEM_05",
+      "aim": "Make a sodium carbonate solution with a known concentration.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section B: Volumetric Analysis",
       "experimentNumber": "5",
@@ -6442,6 +6474,7 @@
     },
     {
       "id": "CHEM_06",
+      "aim": "Use an acid-base titration to find the concentration of hydrochloric acid.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section B: Volumetric Analysis",
       "experimentNumber": "6",
@@ -6630,13 +6663,13 @@
           },
           {
             "key": "initial",
-            "header": "Initial Reading",
+            "header": "Initial burette reading",
             "unit": "cm³",
             "isCalculated": false
           },
           {
             "key": "final",
-            "header": "Final Reading",
+            "header": "Final burette reading",
             "unit": "cm³",
             "isCalculated": false
           },
@@ -6644,7 +6677,8 @@
             "key": "titre",
             "header": "Titre Volume",
             "unit": "cm³",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "SUBTRACT", "inputs": ["final", "initial"] }
           }
         ],
         "defaultRows": [
@@ -6671,6 +6705,7 @@
     },
     {
       "id": "CHEM_07",
+      "aim": "Measure the concentration of ethanoic acid in vinegar.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section B: Volumetric Analysis",
       "experimentNumber": "7",
@@ -6861,13 +6896,13 @@
           },
           {
             "key": "initial",
-            "header": "Initial Reading",
+            "header": "Initial burette reading",
             "unit": "cm³",
             "isCalculated": false
           },
           {
             "key": "final",
-            "header": "Final Reading",
+            "header": "Final burette reading",
             "unit": "cm³",
             "isCalculated": false
           },
@@ -6875,7 +6910,8 @@
             "key": "titre",
             "header": "NaOH Titre",
             "unit": "cm³",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "SUBTRACT", "inputs": ["final", "initial"] }
           }
         ],
         "defaultRows": [
@@ -6902,6 +6938,7 @@
     },
     {
       "id": "CHEM_08",
+      "aim": "Find out how many water molecules are present per formula unit of the hydrated salt.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section B: Volumetric Analysis",
       "experimentNumber": "8",
@@ -7103,13 +7140,13 @@
           },
           {
             "key": "initial",
-            "header": "Initial Reading",
+            "header": "Initial burette reading",
             "unit": "cm³",
             "isCalculated": false
           },
           {
             "key": "final",
-            "header": "Final Reading",
+            "header": "Final burette reading",
             "unit": "cm³",
             "isCalculated": false
           },
@@ -7117,7 +7154,8 @@
             "key": "titre",
             "header": "HCl Titre",
             "unit": "cm³",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "SUBTRACT", "inputs": ["final", "initial"] }
           }
         ],
         "defaultRows": [
@@ -7144,6 +7182,7 @@
     },
     {
       "id": "CHEM_09",
+      "aim": "Use a standard iron(II) solution to find the concentration of potassium manganate(VII).",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section B: Volumetric Analysis",
       "experimentNumber": "9",
@@ -7322,13 +7361,13 @@
           },
           {
             "key": "initial",
-            "header": "Initial Reading",
+            "header": "Initial burette reading",
             "unit": "cm³",
             "isCalculated": false
           },
           {
             "key": "final",
-            "header": "Final Reading",
+            "header": "Final burette reading",
             "unit": "cm³",
             "isCalculated": false
           },
@@ -7336,7 +7375,8 @@
             "key": "titre",
             "header": "KMnO₄ Titre",
             "unit": "cm³",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "SUBTRACT", "inputs": ["final", "initial"] }
           }
         ],
         "defaultRows": [
@@ -7363,6 +7403,7 @@
     },
     {
       "id": "CHEM_10",
+      "aim": "Measure the iron content of a tablet.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section B: Volumetric Analysis",
       "experimentNumber": "10",
@@ -7557,13 +7598,13 @@
           },
           {
             "key": "initial",
-            "header": "Initial Reading",
+            "header": "Initial burette reading",
             "unit": "cm³",
             "isCalculated": false
           },
           {
             "key": "final",
-            "header": "Final Reading",
+            "header": "Final burette reading",
             "unit": "cm³",
             "isCalculated": false
           },
@@ -7571,7 +7612,8 @@
             "key": "titre",
             "header": "KMnO₄ Titre",
             "unit": "cm³",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "SUBTRACT", "inputs": ["final", "initial"] }
           }
         ],
         "defaultRows": [
@@ -7598,6 +7640,7 @@
     },
     {
       "id": "CHEM_11",
+      "aim": "Use a standard iodine solution to find the concentration of sodium thiosulfate.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section B: Volumetric Analysis",
       "experimentNumber": "11",
@@ -7769,13 +7812,13 @@
           },
           {
             "key": "initial",
-            "header": "Initial Reading",
+            "header": "Initial burette reading",
             "unit": "cm³",
             "isCalculated": false
           },
           {
             "key": "final",
-            "header": "Final Reading",
+            "header": "Final burette reading",
             "unit": "cm³",
             "isCalculated": false
           },
@@ -7783,7 +7826,8 @@
             "key": "titre",
             "header": "Na₂S₂O₃ Titre",
             "unit": "cm³",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "SUBTRACT", "inputs": ["final", "initial"] }
           }
         ],
         "defaultRows": [
@@ -7810,6 +7854,7 @@
     },
     {
       "id": "CHEM_12",
+      "aim": "Measure the amount of sodium hypochlorite in household bleach.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section B: Volumetric Analysis",
       "experimentNumber": "12",
@@ -7989,13 +8034,13 @@
           },
           {
             "key": "initial",
-            "header": "Initial Reading",
+            "header": "Initial burette reading",
             "unit": "cm³",
             "isCalculated": false
           },
           {
             "key": "final",
-            "header": "Final Reading",
+            "header": "Final burette reading",
             "unit": "cm³",
             "isCalculated": false
           },
@@ -8003,7 +8048,8 @@
             "key": "titre",
             "header": "Na₂S₂O₃ Titre",
             "unit": "cm³",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "SUBTRACT", "inputs": ["final", "initial"] }
           }
         ],
         "defaultRows": [
@@ -8030,6 +8076,7 @@
     },
     {
       "id": "CHEM_13",
+      "aim": "Use the temperature change during neutralisation to calculate the heat of reaction.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section C: Thermochemistry, Reaction Rates & Equilibrium",
       "experimentNumber": "13",
@@ -8224,6 +8271,7 @@
     },
     {
       "id": "CHEM_14",
+      "aim": "Measure how quickly a catalysed reaction produces oxygen.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section C: Thermochemistry, Reaction Rates & Equilibrium",
       "experimentNumber": "14",
@@ -8416,6 +8464,7 @@
     },
     {
       "id": "CHEM_15",
+      "aim": "Compare how concentration and temperature affect reaction rate.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section C: Thermochemistry, Reaction Rates & Equilibrium",
       "experimentNumber": "15",
@@ -8615,7 +8664,8 @@
             "key": "rate",
             "header": "Rate (1/t)",
             "unit": "s⁻¹",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "RECIPROCAL", "inputs": ["time"] }
           }
         ],
         "defaultRows": [
@@ -8670,7 +8720,8 @@
               "key": "rate",
               "header": "Rate (1/t)",
               "unit": "s⁻¹",
-              "isCalculated": true
+              "isCalculated": true,
+              "calculation": { "operation": "RECIPROCAL", "inputs": ["time"] }
             }
           ],
           "defaultRows": [
@@ -8705,6 +8756,7 @@
     },
     {
       "id": "CHEM_16",
+      "aim": "Observe how a system at equilibrium responds to a change in conditions.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section C: Thermochemistry, Reaction Rates & Equilibrium",
       "experimentNumber": "16",
@@ -9009,6 +9061,7 @@
     },
     {
       "id": "CHEM_17",
+      "aim": "Observe characteristic properties of ethene, an unsaturated hydrocarbon.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section D: Organic Chemistry",
       "experimentNumber": "17",
@@ -9213,6 +9266,7 @@
     },
     {
       "id": "CHEM_18",
+      "aim": "Observe characteristic properties of ethyne, an unsaturated hydrocarbon.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section D: Organic Chemistry",
       "experimentNumber": "18",
@@ -9408,6 +9462,7 @@
     },
     {
       "id": "CHEM_19",
+      "aim": "Separate clove oil from plant material.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section D: Organic Chemistry",
       "experimentNumber": "19",
@@ -9619,6 +9674,7 @@
     },
     {
       "id": "CHEM_20",
+      "aim": "Compare the physical and chemical properties of ethanol.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section D: Organic Chemistry",
       "experimentNumber": "20",
@@ -9819,6 +9875,7 @@
     },
     {
       "id": "CHEM_21",
+      "aim": "Observe how a fat or oil can be converted into soap.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section D: Organic Chemistry",
       "experimentNumber": "21",
@@ -10036,6 +10093,7 @@
     },
     {
       "id": "CHEM_21_DEMO",
+      "aim": "Observe reactions that illustrate the properties of an aldehyde.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section D: Organic Chemistry (Syllabus Demonstration)",
       "experimentNumber": "21D",
@@ -10225,6 +10283,7 @@
     },
     {
       "id": "CHEM_22",
+      "aim": "Observe reactions that illustrate the properties of a carboxylic acid.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section D: Organic Chemistry",
       "experimentNumber": "22",
@@ -10426,6 +10485,7 @@
     },
     {
       "id": "CHEM_23",
+      "aim": "Observe the conversion of an alcohol into a carboxylic acid.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section D: Organic Chemistry",
       "experimentNumber": "23",
@@ -10637,6 +10697,7 @@
     },
     {
       "id": "CHEM_24",
+      "aim": "Purify a solid and use its melting range to assess purity.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section D: Organic Chemistry",
       "experimentNumber": "24",
@@ -10768,7 +10829,7 @@
           },
           {
             "key": "mpRange",
-            "header": "Observed Melting Point Range",
+            "header": "Melting point range",
             "unit": "°C",
             "isCalculated": false
           }
@@ -10787,6 +10848,7 @@
     },
     {
       "id": "CHEM_25",
+      "aim": "Separate a mixture of indicators and compare how far each travels.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section D: Organic Chemistry",
       "experimentNumber": "25",
@@ -10947,7 +11009,8 @@
             "key": "rf",
             "header": "R_f Value",
             "unit": "",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "DIVIDE", "inputs": ["dSpot", "dSolvent"] }
           }
         ],
         "defaultRows": [
@@ -10974,6 +11037,7 @@
     },
     {
       "id": "CHEM_26",
+      "aim": "Measure suspended solids, dissolved solids, and pH in a water sample.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section E: Environmental Chemistry: Water",
       "experimentNumber": "26",
@@ -11193,6 +11257,7 @@
     },
     {
       "id": "CHEM_27",
+      "aim": "Use a titration to estimate water hardness.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section E: Environmental Chemistry: Water",
       "experimentNumber": "27",
@@ -11389,13 +11454,13 @@
           },
           {
             "key": "initial",
-            "header": "Initial Reading",
+            "header": "Initial burette reading",
             "unit": "cm³",
             "isCalculated": false
           },
           {
             "key": "final",
-            "header": "Final Reading",
+            "header": "Final burette reading",
             "unit": "cm³",
             "isCalculated": false
           },
@@ -11403,7 +11468,8 @@
             "key": "titre",
             "header": "EDTA Titre",
             "unit": "cm³",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "SUBTRACT", "inputs": ["final", "initial"] }
           }
         ],
         "defaultRows": [
@@ -11430,6 +11496,7 @@
     },
     {
       "id": "CHEM_28",
+      "aim": "Measure dissolved oxygen or free chlorine in a water sample.",
       "subject": "CHEMISTRY",
       "sectionOrUnit": "Section E: Environmental Chemistry: Water",
       "experimentNumber": "28",
@@ -11625,13 +11692,13 @@
           },
           {
             "key": "initial",
-            "header": "Initial Reading",
+            "header": "Initial burette reading",
             "unit": "cm³",
             "isCalculated": false
           },
           {
             "key": "final",
-            "header": "Final Reading",
+            "header": "Final burette reading",
             "unit": "cm³",
             "isCalculated": false
           },
@@ -11639,7 +11706,8 @@
             "key": "titre",
             "header": "Na₂S₂O₃ Titre",
             "unit": "cm³",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "SUBTRACT", "inputs": ["final", "initial"] }
           }
         ],
         "defaultRows": [
@@ -11666,6 +11734,7 @@
     },
     {
       "id": "PHYS_01",
+      "aim": "Use measurements of motion to calculate speed and acceleration.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section A: Mechanics",
       "experimentNumber": "1",
@@ -11834,31 +11903,33 @@
           },
           {
             "key": "s1",
-            "header": "s₁",
+            "header": "Early interval distance s₁",
             "unit": "m",
             "isCalculated": false
           },
           {
             "key": "u",
-            "header": "u = s₁/t₁",
+            "header": "Initial velocity u",
             "unit": "m s⁻¹",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "SCALE", "inputs": ["s1"], "factor": 10 }
           },
           {
             "key": "s2",
-            "header": "s₂",
+            "header": "Later interval distance s₂",
             "unit": "m",
             "isCalculated": false
           },
           {
             "key": "v",
-            "header": "v = s₂/t₂",
+            "header": "Final velocity v",
             "unit": "m s⁻¹",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "SCALE", "inputs": ["s2"], "factor": 10 }
           },
           {
             "key": "s",
-            "header": "Midpoint s",
+            "header": "Distance between midpoints s",
             "unit": "m",
             "isCalculated": false
           },
@@ -11866,7 +11937,8 @@
             "key": "a",
             "header": "Acceleration a",
             "unit": "m s⁻²",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "ACCELERATION", "inputs": ["u", "v", "s"] }
           }
         ],
         "defaultRows": [
@@ -11893,6 +11965,7 @@
     },
     {
       "id": "PHYS_02",
+      "aim": "Test how changing the force on a fixed mass affects its acceleration.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section A: Mechanics",
       "experimentNumber": "2",
@@ -12079,42 +12152,46 @@
         "theoreticalConstants": []
       },
       "trialTableTemplate": {
+        "setupInputs": ["l", "s"],
         "columns": [
           {
             "key": "force",
-            "header": "Force F",
+            "header": "Applied force F",
             "unit": "N",
             "isCalculated": false
           },
           {
             "key": "t1",
-            "header": "t₁",
+            "header": "First photogate time t₁",
             "unit": "s",
             "isCalculated": false
           },
           {
             "key": "u",
-            "header": "u = l/t₁",
+            "header": "Initial velocity u",
             "unit": "m s⁻¹",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "DIVIDE", "inputs": ["l", "t1"] }
           },
           {
             "key": "t2",
-            "header": "t₂",
+            "header": "Second photogate time t₂",
             "unit": "s",
             "isCalculated": false
           },
           {
             "key": "v",
-            "header": "v = l/t₂",
+            "header": "Final velocity v",
             "unit": "m s⁻¹",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "DIVIDE", "inputs": ["l", "t2"] }
           },
           {
             "key": "a",
             "header": "Acceleration a",
             "unit": "m s⁻²",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "ACCELERATION", "inputs": ["u", "v", "s"] }
           }
         ],
         "defaultRows": [
@@ -12171,6 +12248,7 @@
     },
     {
       "id": "PHYS_03",
+      "aim": "Compare total momentum before and after a collision.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section A: Mechanics",
       "experimentNumber": "3",
@@ -12349,54 +12427,59 @@
         "theoreticalConstants": []
       },
       "trialTableTemplate": {
+        "setupInputs": ["l"],
         "columns": [
           {
             "key": "m1",
-            "header": "m₁ (kg)",
+            "header": "Mass of rider A m₁",
             "unit": "kg",
             "isCalculated": false
           },
           {
             "key": "m2",
-            "header": "m₂ (kg)",
+            "header": "Mass of rider B m₂",
             "unit": "kg",
             "isCalculated": false
           },
           {
             "key": "t1",
-            "header": "t₁ (s)",
+            "header": "Time before collision t₁",
             "unit": "s",
             "isCalculated": false
           },
           {
             "key": "u",
-            "header": "u = l/t₁",
+            "header": "Velocity before collision u",
             "unit": "m s⁻¹",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "DIVIDE", "inputs": ["l", "t1"] }
           },
           {
             "key": "t2",
-            "header": "t₂ (s)",
+            "header": "Time after collision t₂",
             "unit": "s",
             "isCalculated": false
           },
           {
             "key": "v",
-            "header": "v = l/t₂",
+            "header": "Velocity after collision v",
             "unit": "m s⁻¹",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "DIVIDE", "inputs": ["l", "t2"] }
           },
           {
             "key": "pBefore",
-            "header": "m₁u",
+            "header": "Momentum before collision",
             "unit": "kg m s⁻¹",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "MULTIPLY", "inputs": ["m1", "u"] }
           },
           {
             "key": "pAfter",
-            "header": "(m₁+m₂)v",
+            "header": "Momentum after collision",
             "unit": "kg m s⁻¹",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "COMBINED_MOMENTUM", "inputs": ["m1", "m2", "v"] }
           }
         ],
         "defaultRows": [
@@ -12435,6 +12518,7 @@
     },
     {
       "id": "PHYS_04",
+      "aim": "Use a falling object to estimate gravitational acceleration.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section A: Mechanics",
       "experimentNumber": "4",
@@ -12588,15 +12672,16 @@
           },
           {
             "key": "t",
-            "header": "Time t",
+            "header": "Mean fall time t",
             "unit": "s",
             "isCalculated": false
           },
           {
             "key": "t2",
-            "header": "t²",
+            "header": "Fall time squared (t²)",
             "unit": "s²",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "MULTIPLY", "inputs": ["t", "t"] }
           }
         ],
         "defaultRows": [
@@ -12635,6 +12720,7 @@
     },
     {
       "id": "PHYS_05",
+      "aim": "Test how the pressure of a trapped gas varies with its volume.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section A: Mechanics",
       "experimentNumber": "5",
@@ -12818,15 +12904,17 @@
           },
           {
             "key": "invV",
-            "header": "1 / V",
+            "header": "Reciprocal volume (1/V)",
             "unit": "cm⁻³",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "RECIPROCAL", "inputs": ["V"] }
           },
           {
             "key": "PV",
-            "header": "P × V",
+            "header": "Pressure × volume",
             "unit": "kPa cm³",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "MULTIPLY", "inputs": ["P", "V"] }
           }
         ],
         "defaultRows": [
@@ -12871,6 +12959,7 @@
     },
     {
       "id": "PHYS_06",
+      "aim": "Test the balance of forces and turning effects in equilibrium.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section A: Mechanics",
       "experimentNumber": "6",
@@ -13299,6 +13388,7 @@
     },
     {
       "id": "PHYS_07",
+      "aim": "Investigate how pendulum length affects its period.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section A: Mechanics",
       "experimentNumber": "7",
@@ -13451,27 +13541,29 @@
         "columns": [
           {
             "key": "l",
-            "header": "Length l",
+            "header": "Pendulum length l",
             "unit": "m",
             "isCalculated": false
           },
           {
             "key": "t20",
-            "header": "20 Swings t",
+            "header": "Time for 20 swings",
             "unit": "s",
             "isCalculated": false
           },
           {
             "key": "T",
-            "header": "Period T = t/20",
+            "header": "Period T",
             "unit": "s",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "SCALE", "inputs": ["t20"], "factor": 0.05 }
           },
           {
             "key": "T2",
-            "header": "T²",
+            "header": "Period squared (T²)",
             "unit": "s²",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "MULTIPLY", "inputs": ["T", "T"] }
           }
         ],
         "defaultRows": [
@@ -13516,6 +13608,7 @@
     },
     {
       "id": "PHYS_08",
+      "aim": "Compare a thermometer’s readings with a reference temperature.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section B: Heat & Temperature",
       "experimentNumber": "8",
@@ -13669,13 +13762,13 @@
         "columns": [
           {
             "key": "theta",
-            "header": "Temperature θ",
+            "header": "Standard temperature θ",
             "unit": "°C",
             "isCalculated": false
           },
           {
             "key": "X",
-            "header": "Thermometric Property X",
+            "header": "Thermometric reading X",
             "unit": "",
             "isCalculated": false
           }
@@ -13730,6 +13823,7 @@
     },
     {
       "id": "PHYS_09",
+      "aim": "Find the energy needed to raise the temperature of water or a metal.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section B: Heat & Temperature",
       "experimentNumber": "9",
@@ -14048,6 +14142,7 @@
     },
     {
       "id": "PHYS_10",
+      "aim": "Find the energy per kilogram needed to melt ice.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section B: Heat & Temperature",
       "experimentNumber": "10",
@@ -14297,6 +14392,7 @@
     },
     {
       "id": "PHYS_11",
+      "aim": "Find the energy per kilogram needed to turn boiling water into steam.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section B: Heat & Temperature",
       "experimentNumber": "11",
@@ -14551,6 +14647,7 @@
     },
     {
       "id": "PHYS_12",
+      "aim": "Use acoustic resonance to calculate the speed of sound.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section C: Waves, Sound & Light",
       "experimentNumber": "12",
@@ -14705,6 +14802,7 @@
         ]
       },
       "trialTableTemplate": {
+        "setupInputs": ["d"],
         "columns": [
           {
             "key": "f",
@@ -14714,21 +14812,23 @@
           },
           {
             "key": "l1",
-            "header": "Length l₁",
+            "header": "First resonance length l₁",
             "unit": "m",
             "isCalculated": false
           },
           {
             "key": "lambda",
-            "header": "λ = 4(l₁+0.3d)",
+            "header": "Wavelength λ",
             "unit": "m",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "RESONANCE_WAVELENGTH", "inputs": ["l1", "d"] }
           },
           {
             "key": "c",
-            "header": "Speed c = fλ",
+            "header": "Speed of sound c",
             "unit": "m s⁻¹",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "MULTIPLY", "inputs": ["f", "lambda"] }
           }
         ],
         "defaultRows": [
@@ -14767,6 +14867,7 @@
     },
     {
       "id": "PHYS_13",
+      "aim": "Test how string length affects the pitch of its fundamental note.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section C: Waves, Sound & Light",
       "experimentNumber": "13",
@@ -14913,7 +15014,8 @@
             "key": "invL",
             "header": "1 / l",
             "unit": "m⁻¹",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "RECIPROCAL", "inputs": ["l"] }
           }
         ],
         "defaultRows": [
@@ -14947,6 +15049,7 @@
     },
     {
       "id": "PHYS_14",
+      "aim": "Test how string tension affects the pitch of its fundamental note.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section C: Waves, Sound & Light",
       "experimentNumber": "14",
@@ -15103,15 +15206,16 @@
           },
           {
             "key": "T",
-            "header": "Tension T",
+            "header": "String tension T",
             "unit": "N",
             "isCalculated": false
           },
           {
             "key": "sqrtT",
-            "header": "√T",
+            "header": "Square root of tension (√T)",
             "unit": "N^0.5",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "SQUARE_ROOT", "inputs": ["T"] }
           }
         ],
         "defaultRows": [
@@ -15145,6 +15249,7 @@
     },
     {
       "id": "PHYS_15",
+      "aim": "Find the distance from a concave mirror to its focal point.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section C: Waves, Sound & Light",
       "experimentNumber": "15",
@@ -15273,13 +15378,13 @@
         "columns": [
           {
             "key": "u",
-            "header": "Object u",
+            "header": "Object distance u",
             "unit": "m",
             "isCalculated": false
           },
           {
             "key": "v",
-            "header": "Image v",
+            "header": "Image distance v",
             "unit": "m",
             "isCalculated": false
           },
@@ -15287,7 +15392,8 @@
             "key": "f",
             "header": "Focal Length f",
             "unit": "m",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "FOCAL_LENGTH", "inputs": ["u", "v"] }
           }
         ],
         "defaultRows": [
@@ -15326,6 +15432,7 @@
     },
     {
       "id": "PHYS_16",
+      "aim": "Compare angles of incidence and refraction as light crosses a boundary.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section C: Waves, Sound & Light",
       "experimentNumber": "16",
@@ -15455,75 +15562,78 @@
         "columns": [
           {
             "key": "i",
-            "header": "Angle i (°)",
+            "header": "Angle of incidence i",
             "unit": "°",
             "isCalculated": false
           },
           {
             "key": "r",
-            "header": "Angle r (°)",
+            "header": "Angle of refraction r",
             "unit": "°",
             "isCalculated": false
           },
           {
             "key": "sinI",
-            "header": "sin i",
+            "header": "Sine of incidence angle",
             "unit": "",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "SINE_DEGREES", "inputs": ["i"] }
           },
           {
             "key": "sinR",
-            "header": "sin r",
+            "header": "Sine of refraction angle",
             "unit": "",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "SINE_DEGREES", "inputs": ["r"] }
           },
           {
             "key": "n",
-            "header": "n = sin i / sin r",
+            "header": "Refractive index n",
             "unit": "",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "DIVIDE", "inputs": ["sinI", "sinR"] }
           }
         ],
         "defaultRows": [
           {
             "i": "20",
             "r": "",
-            "sinI": "0.342",
+            "sinI": "",
             "sinR": "",
             "n": ""
           },
           {
             "i": "30",
             "r": "",
-            "sinI": "0.500",
+            "sinI": "",
             "sinR": "",
             "n": ""
           },
           {
             "i": "40",
             "r": "",
-            "sinI": "0.643",
+            "sinI": "",
             "sinR": "",
             "n": ""
           },
           {
             "i": "50",
             "r": "",
-            "sinI": "0.766",
+            "sinI": "",
             "sinR": "",
             "n": ""
           },
           {
             "i": "60",
             "r": "",
-            "sinI": "0.866",
+            "sinI": "",
             "sinR": "",
             "n": ""
           },
           {
             "i": "70",
             "r": "",
-            "sinI": "0.940",
+            "sinI": "",
             "sinR": "",
             "n": ""
           }
@@ -15532,6 +15642,7 @@
     },
     {
       "id": "PHYS_17",
+      "aim": "Measure how strongly a liquid refracts light.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section C: Waves, Sound & Light",
       "experimentNumber": "17",
@@ -15677,21 +15788,22 @@
           },
           {
             "key": "d1",
-            "header": "Height in Air d₁",
+            "header": "Pin height in air d₁",
             "unit": "m",
             "isCalculated": false
           },
           {
             "key": "d2",
-            "header": "Height in Liquid d₂",
+            "header": "Pin height in liquid d₂",
             "unit": "m",
             "isCalculated": false
           },
           {
             "key": "n",
-            "header": "n = d₁ / d₂",
+            "header": "Refractive index n",
             "unit": "",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "DIVIDE", "inputs": ["d1", "d2"] }
           }
         ],
         "defaultRows": [
@@ -15712,6 +15824,7 @@
     },
     {
       "id": "PHYS_18",
+      "aim": "Use object and image distances to calculate the lens’s focal length.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section C: Waves, Sound & Light",
       "experimentNumber": "18",
@@ -15836,13 +15949,13 @@
         "columns": [
           {
             "key": "u",
-            "header": "Object u",
+            "header": "Object distance u",
             "unit": "m",
             "isCalculated": false
           },
           {
             "key": "v",
-            "header": "Image v",
+            "header": "Image distance v",
             "unit": "m",
             "isCalculated": false
           },
@@ -15850,7 +15963,8 @@
             "key": "f",
             "header": "Focal Length f",
             "unit": "m",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "FOCAL_LENGTH", "inputs": ["u", "v"] }
           }
         ],
         "defaultRows": [
@@ -15889,6 +16003,7 @@
     },
     {
       "id": "PHYS_19",
+      "aim": "Use diffraction to estimate the wavelength of light.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section C: Waves, Sound & Light",
       "experimentNumber": "19",
@@ -16088,6 +16203,7 @@
         ]
       },
       "trialTableTemplate": {
+        "setupInputs": ["D", "N_mm"],
         "columns": [
           {
             "key": "order",
@@ -16097,19 +16213,19 @@
           },
           {
             "key": "xLeft",
-            "header": "x_left (m)",
+            "header": "Left fringe position",
             "unit": "m",
             "isCalculated": false
           },
           {
             "key": "xRight",
-            "header": "x_right (m)",
+            "header": "Right fringe position",
             "unit": "m",
             "isCalculated": false
           },
           {
             "key": "theta",
-            "header": "Angle θ (°)",
+            "header": "Diffraction angle θ",
             "unit": "°",
             "isCalculated": true
           },
@@ -16140,6 +16256,7 @@
     },
     {
       "id": "PHYS_20",
+      "aim": "Test how heating varies with the square of the current.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section D: Electricity",
       "experimentNumber": "20",
@@ -16297,68 +16414,70 @@
           },
           {
             "key": "I2",
-            "header": "I²",
+            "header": "Current squared (I²)",
             "unit": "A²",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "MULTIPLY", "inputs": ["I", "I"] }
           },
           {
             "key": "theta1",
-            "header": "θ₁ (°C)",
+            "header": "Initial temperature θ₁",
             "unit": "°C",
             "isCalculated": false
           },
           {
             "key": "theta2",
-            "header": "θ₂ (°C)",
+            "header": "Highest temperature θ₂",
             "unit": "°C",
             "isCalculated": false
           },
           {
             "key": "deltaTheta",
-            "header": "Δθ",
+            "header": "Temperature rise (Δθ)",
             "unit": "°C",
-            "isCalculated": true
+            "isCalculated": true,
+            "calculation": { "operation": "SUBTRACT", "inputs": ["theta2", "theta1"] }
           }
         ],
         "defaultRows": [
           {
             "I": "1.0",
-            "I2": "1.00",
+            "I2": "",
             "theta1": "",
             "theta2": "",
             "deltaTheta": ""
           },
           {
             "I": "1.5",
-            "I2": "2.25",
+            "I2": "",
             "theta1": "",
             "theta2": "",
             "deltaTheta": ""
           },
           {
             "I": "2.0",
-            "I2": "4.00",
+            "I2": "",
             "theta1": "",
             "theta2": "",
             "deltaTheta": ""
           },
           {
             "I": "2.5",
-            "I2": "6.25",
+            "I2": "",
             "theta1": "",
             "theta2": "",
             "deltaTheta": ""
           },
           {
             "I": "3.0",
-            "I2": "9.00",
+            "I2": "",
             "theta1": "",
             "theta2": "",
             "deltaTheta": ""
           },
           {
             "I": "3.5",
-            "I2": "12.25",
+            "I2": "",
             "theta1": "",
             "theta2": "",
             "deltaTheta": ""
@@ -16368,6 +16487,7 @@
     },
     {
       "id": "PHYS_21",
+      "aim": "Use a wire’s resistance and dimensions to calculate the resistivity of its material.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section D: Electricity",
       "experimentNumber": "21",
@@ -16530,16 +16650,17 @@
         ]
       },
       "trialTableTemplate": {
+        "setupInputs": ["R_leads", "d_mm"],
         "columns": [
           {
             "key": "l",
-            "header": "Length l",
+            "header": "Wire length l",
             "unit": "m",
             "isCalculated": false
           },
           {
             "key": "R",
-            "header": "True R",
+            "header": "Corrected wire resistance R",
             "unit": "Ω",
             "isCalculated": false
           },
@@ -16571,6 +16692,7 @@
     },
     {
       "id": "PHYS_22",
+      "aim": "Measure how a metal’s resistance changes with temperature.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section D: Electricity",
       "experimentNumber": "22",
@@ -16778,6 +16900,7 @@
     },
     {
       "id": "PHYS_23",
+      "aim": "Measure how a thermistor’s resistance changes with temperature.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section D: Electricity",
       "experimentNumber": "23",
@@ -16977,6 +17100,7 @@
     },
     {
       "id": "PHYS_24",
+      "aim": "Compare how current changes with voltage for different conductors.",
       "subject": "PHYSICS",
       "sectionOrUnit": "Section D: Electricity",
       "experimentNumber": "24",
