@@ -8,7 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,9 +23,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,6 +57,7 @@ internal object LabPalette {
     val Pink = Color(0xFFEA5D8A)
     val Blush = Color(0xFFFFD6D7)
     val Berry = Color(0xFF89003D)
+    val Incomplete = Color(0xFFE5E6E8)
     val Paper = Color(0xFFFEFDFD)
     val Muted = Color(0xFF505563)
 }
@@ -129,23 +126,24 @@ internal fun BrowseNavigation(screen: Screen, onSelect: (Screen) -> Unit) {
             ) {
                 for ((tab, glyph) in tabs) {
                     val selected = screen == tab
-                    Column(
-                        Modifier.weight(1f).clip(CircleShape)
+                    Box(
+                        Modifier.weight(1f).heightIn(min = 52.dp).clip(CircleShape)
                             .selectable(selected, role = Role.Tab, onClick = { onSelect(tab) })
-                            .padding(vertical = 3.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                            .semantics { contentDescription = tab.title },
+                        contentAlignment = Alignment.Center
                     ) {
                         Box(
-                            Modifier.size(width = 60.dp, height = 32.dp).clip(CircleShape)
-                                .background(if (selected) LabPalette.Pink else Color.Transparent),
+                            Modifier.size(width = 64.dp, height = 42.dp)
+                                .background(if (selected) LabPalette.Pink else Color.Transparent, CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
-                            LabIcon(glyph, if (selected) LabPalette.Ink else LabPalette.Blush, size = 20)
+                            LabIcon(
+                                glyph,
+                                color = if (selected) LabPalette.Ink else LabPalette.Blush,
+                                size = 27,
+                                strokeWidth = 2.5f
+                            )
                         }
-                        LabText(
-                            tab.title, 12, if (selected) Color.White else LabPalette.Blush,
-                            bold = selected, align = TextAlign.Center
-                        )
                     }
                 }
             }
@@ -158,17 +156,13 @@ internal fun HomeScreen(
     modifier: Modifier = Modifier,
     onSubject: (String) -> Unit,
     onOpen: (Screen) -> Unit,
-    experimentInProgress: Boolean,
-    onCancelExperiment: () -> Unit,
-    showCompletedSample: Boolean = true
+    onOpenExperiment: (String) -> Unit,
+    completedExperiments: Set<String>
 ) {
     Column(
         modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
-        if (experimentInProgress) {
-            ResumeCard(onResume = { onOpen(Screen.Execution) }, onCancel = onCancelExperiment)
-        }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionTitle("Subjects")
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -194,67 +188,22 @@ internal fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 SectionTitle("Recent experiments", Modifier.weight(1f))
-                if (experimentInProgress || showCompletedSample) {
-                    Box(
-                        Modifier.clip(RoundedCornerShape(12.dp))
-                            .clickable(role = Role.Button) { onOpen(Screen.Revision) }
-                            .heightIn(min = 48.dp).padding(start = 8.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        LabText("See all", 14, LabPalette.Berry, bold = true)
-                    }
+                Box(
+                    Modifier.clip(RoundedCornerShape(12.dp))
+                        .clickable(role = Role.Button) { onOpen(Screen.Revision) }
+                        .heightIn(min = 48.dp).padding(start = 8.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    LabText("See all", 14, LabPalette.Berry, bold = true)
                 }
             }
-            if (experimentInProgress) {
-                RecentCard("Simple Pendulum", "Physics", completed = false) { onOpen(Screen.Overview) }
+            val pendulumId = "PHYS_07"
+            ExperimentCard("Simple Pendulum", "Physics · Higher & Ordinary", pendulumId in completedExperiments) {
+                onOpenExperiment(pendulumId)
             }
-            if (showCompletedSample) {
-                RecentCard("Acid-Base Titration", "Chemistry", completed = true) { onOpen(Screen.Review) }
-            }
-            if (!experimentInProgress && !showCompletedSample) {
-                LabText("No recent experiments yet.", 14, LabPalette.Muted)
-            }
-        }
-    }
-}
-
-@Composable
-private fun ResumeCard(onResume: () -> Unit, onCancel: () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(LabPalette.Slate)
-            .padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            LabText("CONTINUE · STEP 3 OF 6", 12, LabPalette.Blush, bold = true, modifier = Modifier.weight(1f))
-            LabText("Physics", 12, LabPalette.Blush, bold = true)
-        }
-        LabText("Simple Pendulum", 22, Color.White, bold = true)
-        LinearProgressIndicator(
-            progress = { 0.5f },
-            modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
-            color = LabPalette.Pink,
-            trackColor = LabPalette.Ink,
-            gapSize = 0.dp,
-            drawStopIndicator = {}
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
-                onClick = onResume,
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = LabPalette.Blush, contentColor = LabPalette.Ink)
-            ) {
-                LabIcon(LabGlyph.Play, LabPalette.Ink, size = 14)
-                LabText("Resume experiment", 14, bold = true, modifier = Modifier.padding(start = 6.dp))
-            }
-            Button(
-                onClick = onCancel,
-                modifier = Modifier.heightIn(min = 48.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = LabPalette.Berry, contentColor = Color.White)
-            ) {
-                LabText("Cancel", 14, Color.White, bold = true)
+            val titrationId = "CHEM_06"
+            ExperimentCard("Acid-Base Titration", "Chemistry · Higher & Ordinary", titrationId in completedExperiments) {
+                onOpenExperiment(titrationId)
             }
         }
     }
@@ -301,7 +250,7 @@ private fun ToolCard(screen: Screen, glyph: LabGlyph, modifier: Modifier, onOpen
 }
 
 @Composable
-private fun RecentCard(name: String, subject: String, completed: Boolean, onClick: () -> Unit) {
+internal fun ExperimentCard(name: String, subtitle: String, completed: Boolean, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
@@ -316,13 +265,13 @@ private fun RecentCard(name: String, subject: String, completed: Boolean, onClic
         ) {
             Column(Modifier.weight(1f)) {
                 LabText(name, 16, bold = true)
-                LabText("$subject · Higher & Ordinary", 13, LabPalette.Muted)
+                LabText(subtitle, 13, LabPalette.Muted)
             }
             LabText(
-                if (completed) "✓ Completed" else "In progress",
+                if (completed) "Completed" else "Not started",
                 12, if (completed) Color.White else LabPalette.Slate, bold = true,
                 modifier = Modifier.clip(CircleShape)
-                    .background(if (completed) LabPalette.Berry else Color(0xFFE5E6E8))
+                    .background(if (completed) LabPalette.Berry else LabPalette.Incomplete)
                     .padding(horizontal = 11.dp, vertical = 7.dp)
             )
         }
@@ -330,7 +279,7 @@ private fun RecentCard(name: String, subject: String, completed: Boolean, onClic
 }
 
 @Composable
-private fun SectionTitle(title: String, modifier: Modifier = Modifier) {
+internal fun SectionTitle(title: String, modifier: Modifier = Modifier) {
     LabText(title, 19, bold = true, modifier = modifier.semantics { heading() })
 }
 
@@ -353,27 +302,32 @@ internal fun LabText(
 
 internal enum class LabGlyph(val path: String, val filled: Boolean = false) {
     Flask("M9 3H15M10 3V9L5 19Q4 21 6 21H18Q20 21 19 19L14 9V3M7 16H17"),
-    Home("M2 11L12 2L22 11H19V21H14V14H10V21H5V11Z", true),
+    Home("M10.8 2.7Q12 1.7 13.2 2.7L21.3 9.5Q22 10 22 11Q22 12 21 12H20V20Q20 21 19 21H15V15Q15 14 14 14H10Q9 14 9 15V21H5Q4 21 4 20V12H3Q2 12 2 11Q2 10 2.7 9.5Z", true),
     Search("M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21"),
     Profile("M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8M4 21A8 7 0 0 1 20 21"),
-    History("M3 4V10H9M3 10A9 9 0 1 1 3 15M12 7V12L16 15"),
+    History("M3.3 4.7V9.4H8M3.3 9.4A9 9 0 1 1 4.2 16.9M12 7.2V12L15.5 14.2"),
     Leaf("M4 20C4 8 12 4 21 3C21 13 17 20 4 20ZM4 20Q9 12 16 9"),
     Atom("M22 12A10 4 0 1 1 2 12A10 4 0 1 1 22 12M17 21A10 4 60 1 1 7 3A10 4 60 1 1 17 21M7 21A10 4 120 1 1 17 3A10 4 120 1 1 7 21M12 12H12.1"),
     Timer("M9 2H15M12 8V13M20 14A8 8 0 1 1 4 14A8 8 0 1 1 20 14"),
     Sun("M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12M12 1V4M12 20V23M1 12H4M20 12H23M4 4L6 6M18 18L20 20M20 4L18 6M6 18L4 20"),
     Wave("M3 12H3.1M7 8V16M12 4V20M17 8V16M21 12H21.1"),
-    Play("M6 3L21 12L6 21Z", true),
     Back("M20 12H4M4 12L12 4M4 12L12 20")
 }
 
 @Composable
-internal fun LabIcon(glyph: LabGlyph, color: Color, size: Int = 20, description: String? = null) {
+internal fun LabIcon(
+    glyph: LabGlyph,
+    color: Color,
+    size: Int = 20,
+    description: String? = null,
+    strokeWidth: Float = 1.8f
+) {
     val path = remember(glyph) { PathParser().parsePathString(glyph.path).toPath() }
     val semantics = if (description == null) Modifier else Modifier.semantics { contentDescription = description }
     Canvas(Modifier.size(size.dp).then(semantics)) {
         scale(this.size.width / 24f, this.size.height / 24f, pivot = androidx.compose.ui.geometry.Offset.Zero) {
             if (glyph.filled) drawPath(path, color)
-            else drawPath(path, color, style = Stroke(1.8f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            else drawPath(path, color, style = Stroke(strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
 }
@@ -381,14 +335,5 @@ internal fun LabIcon(glyph: LabGlyph, color: Color, size: Int = 20, description:
 @Preview(showBackground = true, backgroundColor = 0xFFFCF4F4)
 @Composable
 private fun HomePreview() {
-    HomeScreen(onSubject = {}, onOpen = {}, experimentInProgress = true, onCancelExperiment = {})
-}
-
-@Preview(showBackground = true, backgroundColor = 0xFFFCF4F4)
-@Composable
-private fun EmptyHomePreview() {
-    HomeScreen(
-        onSubject = {}, onOpen = {}, experimentInProgress = false,
-        onCancelExperiment = {}, showCompletedSample = false
-    )
+    HomeScreen(onSubject = {}, onOpen = {}, onOpenExperiment = {}, completedExperiments = setOf("CHEM_06"))
 }
