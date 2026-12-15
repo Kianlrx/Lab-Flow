@@ -1,7 +1,9 @@
 package com.example.labflow
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -12,11 +14,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -48,6 +52,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.example.labflow.ui.theme.ForestGreen
+import com.example.labflow.ui.theme.OxbloodRed
+import com.example.labflow.ui.theme.OxfordBlue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -65,15 +72,6 @@ private enum class CompletionFilter(val label: String) {
     }
 }
 
-private enum class LevelFilter(val label: String, val level: ExperimentLevel?) {
-    All("Any level", null),
-    Higher("Higher level", ExperimentLevel.HL_ONLY),
-    Ordinary("Ordinary level", ExperimentLevel.OL_ONLY);
-
-    fun includes(experimentLevel: ExperimentLevel): Boolean =
-        level == null || experimentLevel == level || experimentLevel == ExperimentLevel.BOTH
-}
-
 @Composable
 internal fun PracticalsScreen(
     catalog: Result<List<Experiment>>?,
@@ -88,7 +86,6 @@ internal fun PracticalsScreen(
     var subject by rememberSaveable { mutableStateOf(initialSubject?.uppercase()) }
     var query by rememberSaveable { mutableStateOf("") }
     var completion by rememberSaveable { mutableStateOf(CompletionFilter.All) }
-    var level by rememberSaveable { mutableStateOf(LevelFilter.All) }
     val listState = rememberLazyListState()
     val searchFocus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -117,7 +114,7 @@ internal fun PracticalsScreen(
 
     Column(modifier.imePadding()) {
         Column(
-            Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
+            Modifier.fillMaxWidth().background(LabPalette.Background).padding(horizontal = 16.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             LabText("Experiments", 24, bold = true, modifier = Modifier.semantics { heading() })
@@ -146,6 +143,9 @@ internal fun PracticalsScreen(
             )
         }
 
+        if (listState.canScrollBackward) {
+            androidx.compose.material3.HorizontalDivider(color = LabPalette.Muted.copy(alpha = 0.18f))
+        }
         val work = savedWork
         val status = when {
             catalog?.isFailure == true -> "Experiments couldn’t be loaded."
@@ -158,12 +158,11 @@ internal fun PracticalsScreen(
             return@Column
         }
 
-        val visible = remember(subject, query, completion, level, experiments, completedExperiments, work) {
+        val visible = remember(subject, query, completion, experiments, completedExperiments, work) {
             val words = query.trim().split(Regex("\\s+")).filter(String::isNotBlank)
             experiments.filter { experiment ->
                 (subject == null || experiment.subject == subject) &&
                     completion.includes(experiment.id in completedExperiments, experiment.id in work) &&
-                    level.includes(experiment.level) &&
                     words.all { word ->
                         experiment.name.contains(word, ignoreCase = true) ||
                             experiment.aim.contains(word, ignoreCase = true) ||
@@ -183,7 +182,7 @@ internal fun PracticalsScreen(
                 }.toList()
             }
         }
-        val resumable = if (query.isBlank() && completion == CompletionFilter.All && level == LevelFilter.All) {
+        val resumable = if (query.isBlank() && completion == CompletionFilter.All) {
             visible.filter { it.id in work }
         } else {
             emptyList()
@@ -191,7 +190,7 @@ internal fun PracticalsScreen(
 
         LazyColumn(
             state = listState,
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item("subject-progress") {
@@ -207,11 +206,8 @@ internal fun PracticalsScreen(
                 }
             }
             item("filters") {
-                Column {
-                    CatalogFilters(CompletionFilter.entries, completion, CompletionFilter::label) {
-                        completion = it
-                    }
-                    CatalogFilters(LevelFilter.entries, level, LevelFilter::label) { level = it }
+                CatalogFilters(CompletionFilter.entries, completion, CompletionFilter::label) {
+                    completion = it
                 }
             }
             if (resumable.isNotEmpty()) {
@@ -229,7 +225,6 @@ internal fun PracticalsScreen(
                         name = experiment.name,
                         subtitle = subjectLabel(experiment.subject),
                         completed = false,
-                        savedWork = work[experiment.id],
                         onClick = { onOpen(experiment.id) }
                     )
                 }
@@ -247,7 +242,6 @@ internal fun PracticalsScreen(
                         subject = null
                         query = ""
                         completion = CompletionFilter.All
-                        level = LevelFilter.All
                         listState.requestScrollToItem(0)
                     }) { LabText("Clear filters", 14, LabPalette.Berry, bold = true) }
                 }
@@ -255,11 +249,23 @@ internal fun PracticalsScreen(
             for ((title, practicals) in sections) {
                 if (practicals.isEmpty()) continue
                 item("section-$title") {
-                    LabText(title, 16, LabPalette.Berry, bold = true, modifier = Modifier.semantics { heading() })
+                    val accent = when (practicals.first().subject) {
+                        "BIOLOGY" -> OxbloodRed
+                        "CHEMISTRY" -> ForestGreen
+                        "PHYSICS" -> OxfordBlue
+                        else -> LabPalette.Accent
+                    }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(Modifier.size(width = 4.dp, height = 20.dp).background(accent, CircleShape))
+                        LabText(title, 16, LabPalette.Berry, bold = true, modifier = Modifier.semantics { heading() })
+                    }
                 }
                 items(practicals, key = Experiment::id) { experiment ->
                     CatalogExperimentCard(
-                        experiment, subject, experiment.id in completedExperiments, work[experiment.id], onOpen
+                        experiment, subject, experiment.id in completedExperiments, onOpen
                     )
                 }
             }
@@ -352,7 +358,6 @@ private fun CatalogExperimentCard(
     experiment: Experiment,
     selectedSubject: String?,
     completed: Boolean,
-    savedWork: SavedExperimentWork?,
     onOpen: (String) -> Unit
 ) {
     val level = experiment.level.label
@@ -361,7 +366,6 @@ private fun CatalogExperimentCard(
         subtitle = if (selectedSubject == null) "${subjectLabel(experiment.subject)} · $level" else level,
         completed = completed,
         aim = experiment.aim,
-        savedWork = savedWork,
         onClick = { onOpen(experiment.id) }
     )
 }

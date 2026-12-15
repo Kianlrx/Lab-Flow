@@ -129,23 +129,31 @@ private fun LabFlowApp(
         }
         backStack = ArrayList(activeStack.dropLast(1))
     }
-    fun selectTab(destination: Screen) {
-        if (screen == destination) return
-        if (screen == Screen.Overview && destination.name == previousScreen) {
-            goBack()
-            return
+    val selectTab: (Screen) -> Unit = { destination ->
+        when {
+            destination == Screen.Home -> {
+                selectedExperimentId = null
+                backStack = arrayListOf(Screen.Home.name)
+            }
+            destination == screen -> Unit
+            screen == Screen.Overview && destination.name == previousScreen -> goBack()
+            else -> {
+                selectedExperimentId = null
+                backStack = arrayListOf(Screen.Home.name, destination.name)
+            }
         }
-        selectedExperimentId = null
-        backStack = if (destination == Screen.Home) arrayListOf(Screen.Home.name)
-        else arrayListOf(Screen.Home.name, destination.name)
     }
 
     BackHandler(enabled = activeStack.size > 1) { goBack() }
 
+    var reviewSize by rememberSaveable { mutableStateOf(0) }
+    val reviewing = screen == Screen.Revision && reviewSize > 0
     Scaffold(
         containerColor = LabPalette.Background,
         topBar = {
-            if (screen.browse) {
+            if (reviewing) {
+                androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().background(LabPalette.Ink).statusBarsPadding())
+            } else if (screen.browse) {
                 BrowseHeader(
                     onHome = { selectTab(Screen.Home) },
                     onSearch = {
@@ -168,17 +176,7 @@ private fun LabFlowApp(
             }
         },
         bottomBar = {
-            when {
-                screen.browse -> BrowseNavigation(screen, ::selectTab)
-                screen == Screen.Overview -> {
-                    val activeTab = when {
-                        fromPracticals -> Screen.Practicals
-                        fromRevision -> Screen.Revision
-                        else -> Screen.Home
-                    }
-                    BrowseNavigation(activeTab, ::selectTab)
-                }
-            }
+            if (screen.browse && !reviewing) BrowseNavigation(screen, selectTab)
         }
     ) { padding ->
         val contentModifier = Modifier.fillMaxSize().padding(padding)
@@ -210,6 +208,8 @@ private fun LabFlowApp(
                     completedExperiments = completedExperiments,
                     records = records,
                     progress = reviewProgress,
+                    sessionSize = reviewSize,
+                    onSessionSizeChange = { reviewSize = it },
                     onOpenExperiment = ::openExperiment,
                     modifier = contentModifier
                 )
@@ -237,9 +237,14 @@ private fun LabFlowApp(
                 },
                 modifier = contentModifier
             )
-        } else if (screen.browse) {
-            Box(contentModifier.padding(16.dp)) {
-                LabText(screen.title, 24, bold = true, modifier = Modifier.semantics { heading() })
+        } else {
+            when (screen) {
+                Screen.Stopwatch -> StandaloneMeasurementScreen(MeasurementKind.Stopwatch, contentModifier)
+                Screen.LightSensor -> StandaloneMeasurementScreen(MeasurementKind.Light, contentModifier)
+                Screen.AcousticPeak -> StandaloneMeasurementScreen(MeasurementKind.Acoustic, contentModifier)
+                else -> Box(contentModifier.padding(16.dp)) {
+                    LabText(screen.title, 24, bold = true, modifier = Modifier.semantics { heading() })
+                }
             }
         }
     }

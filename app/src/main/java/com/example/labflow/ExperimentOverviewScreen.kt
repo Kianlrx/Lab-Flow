@@ -1,14 +1,15 @@
 package com.example.labflow
 
 import android.content.res.AssetManager
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -19,6 +20,11 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
@@ -43,6 +49,7 @@ internal data class Experiment(
     val unit: String,
     val apparatus: List<ApparatusItem>,
     val preparation: List<ExperimentSection>,
+    val protocol: List<ProtocolStep>,
     val resultTables: List<ExperimentResultTable>,
     val analysis: List<ExperimentSection>,
     val revision: RevisionMaterial
@@ -68,6 +75,7 @@ internal fun loadExperiments(assets: AssetManager): List<Experiment> {
                 ApparatusItem(it.getString("name"), it.optString("quantityOrSpec"))
             },
             preparation = experiment.preparationSections(),
+            protocol = experiment.protocolSteps(tables),
             resultTables = tables,
             analysis = experiment.analysisSections(),
             revision = experiment.revisionMaterial(tables)
@@ -81,9 +89,6 @@ private fun JSONObject.preparationSections(): List<ExperimentSection> = buildLis
         if (it.optString("severity") == "CRITICAL") "Critical: $rule" else rule
     })
     section("Control setup", listOf(optString("controlSetup")))
-    section("Procedure", objects("steps").map {
-        "${it.getInt("stepNumber")}. ${it.getString("instruction")}"
-    })
 }
 
 private fun JSONObject.analysisSections(): List<ExperimentSection> = buildList {
@@ -268,10 +273,14 @@ private fun JSONObject.revisionMaterial(tables: List<ExperimentResultTable>): Re
     return RevisionMaterial(summary, questions)
 }
 
-private fun JSONObject.objects(key: String): List<JSONObject> {
+internal fun JSONObject.objects(key: String): List<JSONObject> {
     val array = optJSONArray(key) ?: return emptyList()
     return List(array.length(), array::getJSONObject)
 }
+
+private val sampleLabel = Regex("""^(.+) \(([A-Z]) \(([^()]+)\)\)$""")
+
+internal fun reviewLabel(answer: String): String = answer.replace(sampleLabel, "$1: $3 ($2)")
 
 private fun valueWithUnit(value: String, unit: String): String =
     if (unit.isBlank()) value else "$value $unit"
@@ -293,48 +302,108 @@ internal fun ExperimentOverviewScreen(
         return
     }
 
-    LazyColumn(
-        modifier = modifier.imePadding(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp)
-    ) {
-        item("experiment") {
-            OverviewTitle(experiment)
+    val worksheet = remember(experiment, records) { ExperimentWorksheet(experiment, records) }
+    var openToolId by rememberSaveable(experiment.id) { mutableStateOf<String?>(null) }
+    val openTool = experiment.protocol.firstNotNullOfOrNull { step ->
+        step.tools.firstOrNull { it.id == openToolId }
+    }
+    if (openTool != null) {
+        ProtocolMeasurementDialog(openTool, worksheet, onClose = { openToolId = null })
+    }
+
+    val stages = listOf("Prepare", "Method", "Results", "Review")
+    var stage by rememberSaveable(experiment.id) { mutableStateOf(0) }
+    val lists = stages.map { rememberLazyListState() }
+    Column(modifier.imePadding()) {
+        Row(Modifier.fillMaxWidth()) {
+            stages.forEachIndexed { index, label ->
+                LabText(
+                    label, 14, if (index == stage) LabPalette.Berry else LabPalette.Muted,
+                    bold = index == stage, align = TextAlign.Center,
+                    modifier = Modifier.weight(1f)
+                        .selectable(index == stage, role = Role.Tab, onClick = { stage = index })
+                        .padding(vertical = 15.dp)
+                )
+            }
         }
-        if (experiment.apparatus.isNotEmpty()) {
-            item("apparatus") { ApparatusChecklist(experiment, records) }
+        LinearProgressIndicator(
+            progress = { (stage + 1f) / stages.size },
+            modifier = Modifier.fillMaxWidth(),
+            color = LabPalette.Berry, trackColor = LabPalette.Blush
+        )
+        LazyColumn(
+            state = lists[stage],
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(if (stage == 1) 0.dp else 16.dp)
+        ) {
+            item("experiment") {
+                if (stage == 0) OverviewTitle(experiment) else SectionTitle(
+                    experiment.name, Modifier.padding(bottom = if (stage == 1) 18.dp else 0.dp)
+                )
+            }
+            when (stage) {
+                0 -> {
+                    if (experiment.aim.isNotBlank()) item("aim") { LabText(experiment.aim, 16) }
+                    if (experiment.apparatus.isNotEmpty()) {
+                        item("apparatus") { ApparatusChecklist(experiment, records) }
+                    }
+                    detailSections("preparation", experiment.preparation)
+                }
+                1 -> {
+                    experiment.protocol.forEachIndexed { index, step ->
+                        item("step-${step.number}") {
+                            ProtocolStepContent(
+                                step, hasNext = index < experiment.protocol.lastIndex,
+                                worksheet = worksheet, onOpenTool = { openToolId = it.id }
+                            )
+                        }
+                    }
+                    if (experiment.protocol.isEmpty()) item { LabText("No procedure provided.", 15) }
+                }
+                2 -> {
+                    if (experiment.resultTables.isNotEmpty()) {
+                        item("results") { ExperimentResultsEditor(experiment, records, worksheet) }
+                    } else item { LabText("No results table for this experiment.", 15) }
+                    detailSections("calculations", experiment.analysis.filter { it.title != "Expected outcome" })
+                }
+                3 -> {
+                    detailSections("review", experiment.analysis.filter { it.title == "Expected outcome" })
+                    experiment.revision.questions.filterNot { it.key == "outcome" }.forEach { question ->
+                        item(question.key) {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                LabText(question.question, 16, bold = true)
+                                question.answer.forEach { LabText(reviewLabel(it), 15) }
+                            }
+                        }
+                    }
+                    if (completed) item {
+                        OutlinedButton(onClick = onToggleCompleted) { LabText("Mark as incomplete", 15) }
+                    }
+                }
+            }
         }
-        detailSections("preparation", experiment.preparation)
-        if (experiment.resultTables.isNotEmpty()) {
-            item("results") { ExperimentResultsEditor(experiment, records) }
-        }
-        detailSections("analysis", experiment.analysis)
-        item("completion") {
-            val buttonPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-            Row(
-                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+        HorizontalDivider(color = LabPalette.Blush)
+        Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (stage > 0) {
+                OutlinedButton(onClick = { stage-- }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    LabText("Previous", 15, LabPalette.Berry)
+                }
+            }
+            val last = stage == stages.lastIndex
+            Button(
+                onClick = {
+                    if (!last) stage++ else if (completed) onBack() else onToggleCompleted()
+                },
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = LabPalette.Berry)
             ) {
-                OutlinedButton(
-                    onClick = onBack,
-                    modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 48.dp),
-                    contentPadding = buttonPadding
-                ) {
-                    LabText(backLabel, 16, LabPalette.Berry, bold = true, align = TextAlign.Center)
+                val label = when {
+                    !last -> "Next: " + stages[stage + 1]
+                    completed -> backLabel
+                    else -> "Mark as complete"
                 }
-                val labelColor = if (completed) Color.White else LabPalette.Slate
-                Button(
-                    onClick = onToggleCompleted,
-                    modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 48.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (completed) LabPalette.Berry else LabPalette.Incomplete,
-                        contentColor = labelColor
-                    ),
-                    contentPadding = buttonPadding
-                ) {
-                    val label = if (completed) "Complete" else "Mark as complete"
-                    LabText(label, 16, color = labelColor, bold = true, align = TextAlign.Center)
-                }
+                LabText(label, 15, Color.White, bold = true, align = TextAlign.Center)
             }
         }
     }

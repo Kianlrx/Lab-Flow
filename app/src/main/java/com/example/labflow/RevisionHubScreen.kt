@@ -1,6 +1,12 @@
 package com.example.labflow
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -49,6 +55,8 @@ internal fun RevisionHubScreen(
     completedExperiments: Set<String>,
     records: ExperimentRecordStore,
     progress: RevisionProgressStore,
+    sessionSize: Int,
+    onSessionSizeChange: (Int) -> Unit,
     onOpenExperiment: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -65,12 +73,11 @@ internal fun RevisionHubScreen(
 
     var subject by rememberSaveable { mutableStateOf<String?>(null) }
     var summaryId by rememberSaveable { mutableStateOf<String?>(null) }
-    var sessionSize by rememberSaveable { mutableStateOf(0) }
     var queue by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     var revealedCardId by rememberSaveable { mutableStateOf<String?>(null) }
 
     fun closeSession() {
-        sessionSize = 0
+        onSessionSizeChange(0)
         queue = arrayListOf()
         revealedCardId = null
     }
@@ -194,7 +201,7 @@ internal fun RevisionHubScreen(
                 }
             }
             item {
-                RevisionPanel("Spaced repetition") {
+                RevisionPanel("Today's review") {
                     LabText("$dueCount due · $newCount new", 16, LabPalette.Berry, bold = true)
                     if (batch.isNotEmpty()) {
                         LabText("Reveal each answer, then rate your recall to schedule the next review.", 14, LabPalette.Muted)
@@ -203,7 +210,7 @@ internal fun RevisionHubScreen(
                             val next = reviewBatch(visibleIds, schedules, System.currentTimeMillis())
                             if (next.isNotEmpty()) {
                                 queue = ArrayList(next)
-                                sessionSize = next.size
+                                onSessionSizeChange(next.size)
                                 revealedCardId = null
                             }
                         })
@@ -273,32 +280,65 @@ private fun ReviewCardPage(
     onRate: (ReviewRating) -> Unit,
     modifier: Modifier
 ) {
-    LazyColumn(modifier, contentPadding = revisionPadding, verticalArrangement = revisionSpacing) {
-        item { RevisionBack("End review", onEnd) }
-        item { LabText("Card $position of $total", 14, LabPalette.Muted, bold = true) }
-        item {
-            RevisionPanel(card.experiment.name) {
-                LabText(card.question.question, 18, bold = true)
-                if (revealed) {
-                    HorizontalDivider(color = LabPalette.Blush)
-                    LabText("Answer", 14, LabPalette.Berry, bold = true)
-                    card.question.answer.forEach { LabText(it, 15) }
+    BoxWithConstraints(modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight.coerceAtLeast(480.dp)),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween) {
+                RevisionBack("End review", onEnd)
+                LabText("Card $position of $total", 14, LabPalette.Muted, bold = true)
+            }
+            LinearProgressIndicator(
+                progress = { position.toFloat() / total },
+                modifier = Modifier.fillMaxWidth(),
+                color = LabPalette.Berry, trackColor = LabPalette.Blush
+            )
+            Surface(
+                modifier = Modifier.fillMaxWidth().weight(1f).heightIn(min = 220.dp),
+                shape = RoundedCornerShape(24.dp),
+                color = LabPalette.Paper,
+                border = BorderStroke(1.dp, LabPalette.Blush)
+            ) {
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()).padding(22.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    LabText(subjectLabel(card.experiment.subject), 14, LabPalette.Berry, bold = true)
+                    LabText(card.experiment.name, 16, LabPalette.Muted, align = TextAlign.Center)
+                    LabText(card.question.question, 22, bold = true, align = TextAlign.Center)
+                    AnimatedVisibility(visible = revealed) {
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            HorizontalDivider(color = LabPalette.Blush)
+                            LabText("Answer", 14, LabPalette.Berry, bold = true)
+                            card.question.answer.forEach { answer ->
+                                LabText(reviewLabel(answer), 17)
+                            }
+                        }
+                    }
                 }
             }
-        }
-        if (revealed) {
-            item {
+            if (revealed) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     LabText("How well did you remember?", 15, bold = true)
                     ReviewRating.entries.chunked(2).forEach { ratings ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             ratings.forEach { rating ->
                                 val interval = planReview(schedule, rating, now).intervalLabel
+                                val tint = when (rating) {
+                                    ReviewRating.AGAIN -> Color(0xFFF6DEDC)
+                                    ReviewRating.HARD -> Color(0xFFF9EACB)
+                                    ReviewRating.GOOD -> Color(0xFFDCEDE1)
+                                    ReviewRating.EASY -> Color(0xFFDDEAF7)
+                                }
                                 OutlinedButton(
                                     onClick = { onRate(rating) },
                                     modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-                                    border = BorderStroke(1.dp, LabPalette.Berry)
+                                    colors = ButtonDefaults.outlinedButtonColors(containerColor = tint),
+                                    border = null
                                 ) {
                                     Column {
                                         LabText(
@@ -315,9 +355,9 @@ private fun ReviewCardPage(
                         }
                     }
                 }
+            } else {
+                RevisionAction("Show answer", onReveal)
             }
-        } else {
-            item { RevisionAction("Show answer", onReveal) }
         }
     }
 }

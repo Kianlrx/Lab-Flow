@@ -134,7 +134,9 @@ internal class ExperimentRecordStore(private val preferences: SharedPreferences)
                     }
                 }
         }
-        if (hasResults) return SavedExperimentWork.Results
+        if (hasResults || preferences.getBoolean("${experiment.id}/tools_used", false)) {
+            return SavedExperimentWork.Results
+        }
 
         val checked = checkedApparatus(experiment.id)
         return SavedExperimentWork.Apparatus.takeIf { experiment.apparatus.any { it.name in checked } }
@@ -178,8 +180,40 @@ internal class ExperimentRecordStore(private val preferences: SharedPreferences)
     }
 
     fun saveResults(experimentId: String, tableId: String, rows: List<Map<String, String>>) {
-        val data = JSONArray()
-        rows.forEach { data.put(JSONObject(it)) }
-        preferences.edit { putString("$experimentId/results/$tableId", data.toString()) }
+        preferences.edit { putString("$experimentId/results/$tableId", encodeRows(rows)) }
     }
+
+    fun protocolReading(experimentId: String, key: String): ProtocolReading? {
+        val value = preferences.getString("$experimentId/tools/$key", null) ?: return null
+        return try {
+            val json = JSONObject(value)
+            ProtocolReading(json.getString("latest"), json.optInt("count"), json.optDouble("sum", 0.0))
+        } catch (_: JSONException) {
+            null
+        }
+    }
+
+    fun saveProtocolReading(
+        experimentId: String,
+        key: String,
+        reading: ProtocolReading,
+        tableId: String?,
+        updatedRows: List<Map<String, String>>?
+    ) {
+        val value = JSONObject()
+            .put("latest", reading.latest)
+            .put("count", reading.sampleCount)
+            .put("sum", reading.sampleSum)
+        preferences.edit {
+            putString("$experimentId/tools/$key", value.toString())
+            putBoolean("$experimentId/tools_used", true)
+            if (tableId != null && updatedRows != null) {
+                putString("$experimentId/results/$tableId", encodeRows(updatedRows))
+            }
+        }
+    }
+
+    private fun encodeRows(rows: List<Map<String, String>>): String = JSONArray().apply {
+        rows.forEach { put(JSONObject(it)) }
+    }.toString()
 }
