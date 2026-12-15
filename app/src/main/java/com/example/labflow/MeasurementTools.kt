@@ -14,6 +14,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.drawBehind
@@ -29,7 +35,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -150,7 +160,61 @@ internal fun ProtocolMeasurementDialog(
 @Composable
 internal fun StandaloneMeasurementScreen(kind: MeasurementKind, modifier: Modifier = Modifier) {
     val tool = remember(kind) { ProtocolTool(kind.name, kind, kind.action) }
-    MeasurementControls(tool, null, modifier.verticalScroll(rememberScrollState()).padding(16.dp))
+    Box(
+        modifier.verticalScroll(rememberScrollState()).padding(24.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        MeasurementControls(tool, null, Modifier.widthIn(max = 400.dp).fillMaxWidth())
+    }
+}
+
+@Composable
+private fun ToolDisplay(
+    kind: MeasurementKind,
+    elapsed: Long,
+    current: Double?,
+    peak: Double?,
+    busy: Boolean
+) {
+    val (label, reading, caption) = when (kind) {
+        MeasurementKind.Stopwatch, MeasurementKind.Countdown -> Triple(
+            "Elapsed time", clockText(elapsed, fractions = true),
+            if (!busy && elapsed > 0) "${measurementValue(elapsed / 1_000.0)} seconds"
+            else "Minutes, seconds and hundredths"
+        )
+        MeasurementKind.Light -> Triple(
+            "Ambient light", current?.let { measurementValue(it) } ?: "\u2014",
+            if (busy && current == null) "Waiting for a reading" else "Illuminance in lux"
+        )
+        MeasurementKind.Acoustic -> Triple(
+            if (busy) "Sound level" else "Peak level",
+            (if (busy) current else peak)?.let { measurementValue(it) } ?: "\u2014",
+            if (busy && peak != null) "Peak: ${measurementValue(peak)} dBFS" else "Relative microphone level in dBFS"
+        )
+    }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = LabPalette.Paper,
+        shadowElevation = 2.dp
+    ) {
+        Column(
+            Modifier.padding(horizontal = 12.dp, vertical = 36.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            LabIcon(kind.glyph, LabPalette.Berry, size = 38)
+            LabText(label, 17, LabPalette.Berry, bold = true, align = TextAlign.Center)
+            BasicText(
+                text = reading,
+                modifier = Modifier.fillMaxWidth(),
+                style = TextStyle(color = LabPalette.Ink, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 46.sp)
+            )
+            LabText(caption, 15, LabPalette.Muted, align = TextAlign.Center)
+        }
+    }
 }
 
 @Composable
@@ -169,8 +233,8 @@ private fun MeasurementControls(
     var startedAt by rememberSaveable(tool.id) { mutableStateOf<Long?>(null) }
     var elapsed by rememberSaveable(tool.id) { mutableLongStateOf(0L) }
     var sensing by remember(tool.id) { mutableStateOf(false) }
-    var current by remember(tool.id) { mutableStateOf<Double?>(null) }
-    var peak by remember(tool.id) { mutableStateOf<Double?>(null) }
+    var current by rememberSaveable(tool.id) { mutableStateOf<Double?>(null) }
+    var peak by rememberSaveable(tool.id) { mutableStateOf<Double?>(null) }
     var rationale by rememberSaveable { mutableStateOf(false) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var manualEntry by rememberSaveable { mutableStateOf(false) }
@@ -185,7 +249,8 @@ private fun MeasurementControls(
     val saved = worksheet?.reading(tool, row)
 
     fun save(value: Double, timedOut: Boolean = false) {
-        val record = worksheet?.capture(tool, row, value)
+        if (worksheet == null) return
+        val record = worksheet.capture(tool, row, value)
         val quantity = "${record?.latest ?: measurementValue(value)} ${tool.unit}"
         feedback = when {
             record == null -> if (timedOut) "Time’s up · $quantity" else "Captured $quantity"
@@ -257,7 +322,19 @@ private fun MeasurementControls(
         }
     }
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val standalone = worksheet == null
+    val actionModifier = if (standalone) Modifier.fillMaxWidth().heightIn(min = 54.dp) else Modifier
+    val actionColors = if (standalone) {
+        ButtonDefaults.buttonColors(containerColor = LabPalette.Berry, contentColor = Color.White)
+    } else ButtonDefaults.buttonColors()
+    Column(
+        modifier,
+        horizontalAlignment = if (standalone) Alignment.CenterHorizontally else Alignment.Start,
+        verticalArrangement = Arrangement.spacedBy(if (standalone) 20.dp else 12.dp)
+    ) {
+        if (standalone) {
+            ToolDisplay(tool.kind, elapsed, current, peak, busy)
+        }
         if (table != null && choices.isNotEmpty()) {
             TargetEntryPicker(tool, table, worksheet, choices, row, enabled = !busy) {
                 row = it
@@ -279,27 +356,27 @@ private fun MeasurementControls(
         }
         if (isClock) {
             val time = if (duration == null) elapsed else (duration - elapsed).coerceAtLeast(0)
-            LabText(clockText(time, fractions = duration == null), 34, bold = true)
+            if (!standalone) LabText(clockText(time, fractions = duration == null), 34, bold = true)
             tool.intervalSeconds?.let { interval ->
                 LabText("Reading interval · $interval s", 13, LabPalette.Muted)
             }
             val start = startedAt
             if (start == null) {
-                Button(onClick = {
+                Button(modifier = actionModifier, colors = actionColors, onClick = {
                     feedback = null
                     elapsed = 0L
                     startedAt = SystemClock.elapsedRealtime()
-                }) { Text("Start") }
+                }) { Text(if (standalone && elapsed > 0) "Start again" else "Start") }
             } else {
                 val nextRow = choices.getOrNull(choices.indexOf(row) + 1)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, if (standalone) Alignment.CenterHorizontally else Alignment.Start)) {
                     if (tool.intervalSeconds != null && nextRow != null) {
                         OutlinedButton(onClick = {
                             saveTime(SystemClock.elapsedRealtime() - start)
                             row = nextRow
                         }) { LabText("Lap & next", 14, LabPalette.Berry, bold = true) }
                     }
-                    Button(onClick = {
+                    Button(modifier = actionModifier, colors = actionColors, onClick = {
                         val measured = SystemClock.elapsedRealtime() - start
                         elapsed = duration?.let { minOf(it, measured) } ?: measured
                         startedAt = null
@@ -309,21 +386,21 @@ private fun MeasurementControls(
             }
         } else if (tool.kind == MeasurementKind.Light) {
             if (lightAvailable) {
-                LabText(
+                if (!standalone) LabText(
                     current?.let { "${measurementValue(it)} lux" } ?: if (sensing) "Waiting for light reading…" else "— lux",
                     26,
                     bold = true
                 )
                 if (sensing) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(enabled = current != null, onClick = {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, if (standalone) Alignment.CenterHorizontally else Alignment.Start)) {
+                        Button(modifier = actionModifier, colors = actionColors, enabled = current != null, onClick = {
                             current?.let { save(it) }
                             sensing = false
                         }) { Text(if (worksheet == null) "Hold reading" else "Capture lux") }
                         TextButton(onClick = { sensing = false }) { LabText("Cancel", 14, LabPalette.Berry) }
                     }
                 } else {
-                    Button(onClick = {
+                    Button(modifier = actionModifier, colors = actionColors, onClick = {
                         feedback = null
                         manualEntry = false
                         sensing = true
@@ -358,22 +435,22 @@ private fun MeasurementControls(
                 }
             }
         } else {
-            LabText("Relative microphone level in dBFS. Use the peak to locate the loudest point.", 13, LabPalette.Muted)
+            if (!standalone) LabText("Relative microphone level in dBFS. Use the peak to locate the loudest point.", 13, LabPalette.Muted)
             if (worksheet != null) {
                 LabText("Measure the resonance length separately and enter it in Results.", 13, LabPalette.Muted)
             }
             if (!microphoneAvailable) {
                 LabText("This device has no microphone available.", 14, LabPalette.Muted)
             } else if (sensing) {
-                LabText(current?.let { "${measurementValue(it)} dBFS" } ?: "Listening…", 25, bold = true)
-                peak?.let { LabText("Peak · ${measurementValue(it)} dBFS", 14, LabPalette.Muted) }
-                Button(onClick = {
+                if (!standalone) LabText(current?.let { "${measurementValue(it)} dBFS" } ?: "Listening…", 25, bold = true)
+                if (!standalone) peak?.let { LabText("Peak · ${measurementValue(it)} dBFS", 14, LabPalette.Muted) }
+                Button(modifier = actionModifier, colors = actionColors, onClick = {
                     val measured = peak
                     sensing = false
                     if (measured == null) feedback = "No sound level was captured." else save(measured)
                 }) { Text(if (worksheet == null) "Stop" else "Stop & save peak") }
             } else {
-                Button(onClick = {
+                Button(modifier = actionModifier, colors = actionColors, onClick = {
                     feedback = null
                     when {
                         context.canRecordMeasurementAudio() -> {
@@ -393,7 +470,7 @@ private fun MeasurementControls(
             }
         }
         feedback?.let {
-            LabText(it, 14, LabPalette.Berry, bold = true, modifier = Modifier.semantics {
+            LabText(it, 14, LabPalette.Berry, bold = true, align = TextAlign.Center, modifier = Modifier.semantics {
                 liveRegion = LiveRegionMode.Polite
             })
         }

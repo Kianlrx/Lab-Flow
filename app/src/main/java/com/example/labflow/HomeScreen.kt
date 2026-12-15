@@ -34,8 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -245,26 +243,17 @@ private fun SubjectCard(
     val accent = when (glyph) {
         LabGlyph.Leaf -> Color(0xFFFFBEA6)
         LabGlyph.Flask -> Color(0xFF9DE6C6)
-        else -> Color(0xFFA6D8FF)
+        else -> Color.White
     }
-    val gradient = Brush.linearGradient(
-        listOf(lerp(background, accent, 0.23f), background, lerp(background, MidnightInk, 0.32f))
-    )
     Column(
-        modifier.shadow(4.dp, shape).background(gradient)
-            .border(1.dp, Color.White.copy(alpha = 0.14f), shape)
+        modifier.shadow(2.dp, shape).background(background)
             .clickable(role = Role.Button) { onClick(subject) }
             .fillMaxHeight().heightIn(min = 148.dp).padding(horizontal = 4.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Box(
-            Modifier.size(58.dp)
-                .background(
-                    Brush.linearGradient(listOf(accent.copy(alpha = 0.25f), Color.White.copy(alpha = 0.04f))),
-                    CircleShape
-                )
-                .border(1.dp, accent.copy(alpha = 0.38f), CircleShape),
+            Modifier.size(58.dp),
             contentAlignment = Alignment.Center
         ) {
             SubjectIcon(glyph, accent)
@@ -304,9 +293,7 @@ private fun SubjectIcon(glyph: LabGlyph, accent: Color) {
                 }
                 else -> {
                     drawPath(outline, Color.White, style = Stroke(1.25f))
-                    drawCircle(accent, 2f, Offset(12f, 12f))
-                    drawCircle(accent, 1.55f, Offset(22f, 12f))
-                    drawCircle(accent, 1.55f, Offset(7f, 3.34f))
+                    drawCircle(Color.White, 2f, Offset(12f, 12f))
                 }
             }
         }
